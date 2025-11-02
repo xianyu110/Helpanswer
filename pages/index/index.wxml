@@ -1,0 +1,207 @@
+<view class="container">
+  <!-- 头部 -->
+  <view class="header">
+    <view class="header-title">
+      <text class="title-icon">💬</text>
+      <text class="title-text">AI聊天回复助手</text>
+    </view>
+    <view class="header-subtitle">高情商回复，让聊天更轻松</view>
+
+    <!-- 快捷入口 -->
+    <view class="quick-actions">
+      <view class="quick-action-btn" bindtap="goToHistory">
+        <text class="action-icon">📜</text>
+        <text class="action-text">历史</text>
+      </view>
+      <view class="quick-action-btn" bindtap="goToFavorites">
+        <text class="action-icon">⭐</text>
+        <text class="action-text">收藏</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 消息输入区 -->
+  <view class="input-section">
+    <view class="section-title">
+      <text class="title-text">收到的消息</text>
+      <view class="title-actions">
+        <view class="paste-btn" bindtap="pasteFromClipboard">
+          <text class="paste-icon">📋</text>
+          <text class="paste-text">粘贴</text>
+        </view>
+        <text class="char-count">{{messageLength}}/{{maxLength}}</text>
+      </view>
+    </view>
+    <textarea
+      class="message-input"
+      placeholder="请输入收到的消息内容..."
+      value="{{messageInput}}"
+      bindinput="onMessageInput"
+      maxlength="{{maxLength}}"
+      auto-height
+      placeholder-class="input-placeholder"
+    />
+  </view>
+
+  <!-- 场景选择 -->
+  <view class="scenario-section">
+    <view class="section-title">
+      <text class="title-text">选择场景</text>
+    </view>
+    <scroll-view class="scenario-scroll" scroll-x>
+      <view class="scenario-list">
+        <view
+          wx:for="{{scenarios}}"
+          wx:key="id"
+          class="scenario-item {{selectedScenario === item.id ? 'active' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="onSelectScenario"
+        >
+          <text class="scenario-icon">{{item.icon}}</text>
+          <text class="scenario-name">{{item.name}}</text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 高级设置 -->
+  <view class="advanced-section">
+    <view class="advanced-header" bindtap="toggleAdvanced">
+      <text class="advanced-title">高级设置</text>
+      <text class="advanced-arrow {{showAdvanced ? 'rotated' : ''}}">▼</text>
+    </view>
+
+    <view class="advanced-content {{showAdvanced ? 'show' : ''}}">
+      <!-- 语气风格 -->
+      <view class="setting-group">
+        <view class="setting-label">语气风格（可选）</view>
+        <view class="tone-style-list">
+          <view
+            wx:for="{{toneStyles}}"
+            wx:key="id"
+            class="tone-style-item {{selectedToneStyle === item.id ? 'active' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="onSelectToneStyle"
+          >
+            <text class="style-icon">{{item.icon}}</text>
+            <text class="style-name">{{item.name}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 回复长度 -->
+      <view class="setting-group">
+        <view class="setting-label">回复长度</view>
+        <view class="reply-length-list">
+          <view
+            wx:for="{{replyLengths}}"
+            wx:key="id"
+            class="reply-length-item {{selectedReplyLength === item.id ? 'active' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="onSelectReplyLength"
+          >
+            <text class="length-name">{{item.name}}</text>
+            <text class="length-desc">{{item.description}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 生成按钮 -->
+  <view class="generate-section">
+    <button
+      class="generate-btn {{isGenerating ? 'generating' : ''}}"
+      bindtap="generateReplies"
+      disabled="{{isGenerating}}"
+    >
+      <text wx:if="{{!isGenerating}}">生成回复建议</text>
+      <text wx:else>正在生成中...</text>
+    </button>
+  </view>
+
+  <!-- 回复结果 -->
+  <view class="replies-section" wx:if="{{hasGenerated}}">
+    <view class="section-title">
+      <text class="title-text">回复建议</text>
+      <text class="replies-count">共 {{replies.length}} 条</text>
+    </view>
+
+    <view class="replies-list">
+      <view
+        wx:for="{{replies}}"
+        wx:key="index"
+        class="reply-card"
+      >
+        <!-- 回复头部信息 -->
+        <view class="reply-header">
+          <view class="reply-meta">
+            <text class="reply-tone">{{item.toneStyle}}</text>
+            <view class="eq-score">
+              <text class="score-label">情商</text>
+              <text class="score-value">{{item.eqScore}}</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 回复内容 -->
+        <view class="reply-content">
+          <text class="content-text">{{item.content}}</text>
+        </view>
+
+        <!-- 操作按钮 -->
+        <view class="reply-actions">
+          <view class="action-btn" data-index="{{index}}" bindtap="copyReply">
+            <text class="btn-icon">📋</text>
+            <text class="btn-text">复制</text>
+          </view>
+          <view class="action-btn" data-index="{{index}}" bindtap="editReply">
+            <text class="btn-icon">✏️</text>
+            <text class="btn-text">编辑</text>
+          </view>
+          <view class="action-btn" data-index="{{index}}" bindtap="favoriteReply">
+            <text class="btn-icon">⭐</text>
+            <text class="btn-text">收藏</text>
+          </view>
+          <view class="action-divider"></view>
+          <view class="action-btn feedback" data-index="{{index}}" bindtap="likeReply">
+            <text class="btn-icon">👍</text>
+          </view>
+          <view class="action-btn feedback" data-index="{{index}}" bindtap="dislikeReply">
+            <text class="btn-icon">👎</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 编辑弹窗 -->
+  <view class="modal-overlay {{showEditModal ? 'show' : ''}}" bindtap="cancelEdit">
+    <view class="modal-content" catchtap="">
+      <view class="modal-header">
+        <text class="modal-title">编辑回复</text>
+      </view>
+      <view class="modal-body">
+        <textarea
+          class="edit-textarea"
+          value="{{editingContent}}"
+          bindinput="onEditInput"
+          auto-height
+          maxlength="200"
+          placeholder="请输入回复内容..."
+        />
+        <view class="edit-char-count">{{editingContent.length}}/200</view>
+      </view>
+      <view class="modal-footer">
+        <button class="modal-btn cancel" bindtap="cancelEdit">取消</button>
+        <button class="modal-btn confirm" bindtap="saveEdit">保存</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部说明 -->
+  <view class="footer">
+    <text class="footer-text">由 Google Gemini 2.5 Pro 驱动</text>
+    <text class="footer-tip">提示：生成的回复仅供参考，请根据实际情况调整</text>
+  </view>
+</view>

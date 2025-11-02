@@ -1,0 +1,46 @@
+<view class="container">
+  <view class="content">
+    <view class="website-info">
+      <view class="icon">🌐</view>
+      <text class="title">AGI助手网站</text>
+      <text class="url">{{websiteUrl}}</text>
+      <text class="desc">由于个人小程序限制，无法直接嵌入网页。点击下方按钮在浏览器中打开网站。</text>
+    </view>
+
+    <view class="action-buttons">
+      <button class="primary-btn" bindtap="openInBrowser">
+        <text class="btn-text">在浏览器中打开</text>
+      </button>
+      
+      <button class="secondary-btn" bindtap="copyUrl">
+        <text class="btn-text">复制网址</text>
+      </button>
+      
+      <button class="secondary-btn" bindtap="shareWebsite">
+        <text class="btn-text">分享网站</text>
+      </button>
+    </view>
+
+    <view class="features">
+      <text class="features-title">网站功能介绍</text>
+      <view class="feature-list">
+        <view class="feature-item">
+          <text class="feature-icon">🤖</text>
+          <text class="feature-text">AI智能助手</text>
+        </view>
+        <view class="feature-item">
+          <text class="feature-icon">📝</text>
+          <text class="feature-text">文本处理工具</text>
+        </view>
+        <view class="feature-item">
+          <text class="feature-icon">🎨</text>
+          <text class="feature-text">创意设计辅助</text>
+        </view>
+        <view class="feature-item">
+          <text class="feature-icon">🔧</text>
+          <text class="feature-text">实用工具集合</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>
